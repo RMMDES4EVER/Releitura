@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Rosa 3D Interativa</title>
+  <style>
+    body {
+      background-color: #111;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #eee;
+      font-family: system-ui, sans-serif;
+      gap: 14px;
+    }
+    canvas {
+      border-radius: 12px;
+    }
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    button {
+      background: #222;
+      color: #eee;
+      border: 1px solid #444;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover { background: #333; }
+    button:active { transform: scale(0.97); }
+    button.ativo {
+      border-color: #fff;
+      background: #3a3a3a;
+      font-weight: bold;
+    }
+    #status {
+      font-size: 13px;
+      color: #888;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="500" height="500"></canvas>
+
+  <div class="controles">
+    <button class="cor ativo" onclick="mudarCor('vermelha', this)">Vermelha</button>
+    <button class="cor" onclick="mudarCor('azul', this)">Azul</button>
+    <button class="cor" onclick="mudarCor('roxa', this)">Roxa</button>
+    <button class="cor" onclick="mudarCor('amarela', this)">Amarela</button>
+    <button id="btnGirar" onclick="alternarGiro()">Girar 360°: OFF</button>
+    <button onclick="baixarPNG()">Baixar PNG</button>
+  </div>
+
+  <p id="status">Desenhando...</p>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const statusText = document.getElementById('status');
+    const btnGirar = document.getElementById('btnGirar');
+
+    const f = 500;
+    const h = -250;
+    let corAtual = 'vermelha';
+    let girando = false;
+    let angulo = 0;
+    let intervalo = null;
+    let animacaoId = null;
+
+    // Pré-calcula os pontos 3D da rosa uma única vez para girar suave sem travar
+    const pontosBase = [];
+    function gerarNuvemDePontos() {
+      for (let i = 0; i < 180000; i++) {
+        const s = p(Math.random(), Math.random(), (i % 46) / 0.74);
+        if (s) {
+          pontosBase.push({
+            x: s[0],
+            y: s[1],
+            z: s[2] - 750, // centraliza o eixo Z para girar no próprio centro
+            c1: s[3],
+            c2: s[4],
+            petala: s[5]
+          });
+        }
+      }
+    }
+
+    function p(a, b, c) {
+      if (c > 60) {
+        return [
+          Math.sin(a * 7) * (13 + 5 / (0.2 + Math.pow(b * 4, 4))) - Math.sin(b) * 50,
+          b * f + 50,
+          625 + Math.cos(a * 7) * (13 + 5 / (0.2 + Math.pow(b * 4, 4))) + b * 400,
+          a * 1 - b / 2,
+          a,
+          false
+        ];
+      }
+
+      const A = a * 2 - 1;
+      const B = b * 2 - 1;
+
+      if (A * A + B * B < 1) {
+        if (c > 37) {
+          const j = c & 1;
+          const n = j ? 6 : 4;
+          const o = 0.5 / (a + 0.01) + Math.cos(b * 125) * 3 - a * 300;
+          const w = b * h;
+          return [
+            o * Math.cos(n) + w * Math.sin(n) + j * 610 - 390,
+            o * Math.sin(n) - w * Math.cos(n) + 550 - j * 350,
+            1180 + Math.cos(B + A) * 99 - j * 300,
+            0.4 - a * 0.1 + Math.pow(1 - B * B, -h * 6) * 0.15 - a * b * 0.4 + Math.cos(a + b) / 5 + Math.pow(Math.cos((o * (a + 1) + (B > 0 ? w : -w)) / 25), 30) * 0.1 * (1 - B * B),
+            o / 1000 + 0.7 - o * w * 0.000003,
+            false
+          ];
+        }
+        if (c > 32) {
+          c = c * 1.16 - 0.15;
+          const o = a * 45 - 20;
+          const w = b * b * h;
+          const z = o * Math.sin(c) + w * Math.cos(c) + 620;
+          return [
+            o * Math.cos(c) - w * Math.sin(c),
+            28 + Math.cos(B * 0.5) * 99 - b * b * b * 60 - z / 2 - h,
+            z,
+            (b * b * 0.3 + Math.pow(1 - (A * A), 7) * 0.15 + 0.3) * b,
+            b * 0.7,
+            false
+          ];
+        }
+
+        const o = A * (2 - b) * (80 - c * 2);
+        const w = 99 - Math.cos(A) * 120 - Math.cos(b) * (-h - c * 4.9) + Math.cos(Math.pow(1 - b, 7)) * 50 + c * 2;
+        const z = o * Math.sin(c) + w * Math.cos(c) + 700;
+        return [
+          o * Math.cos(c) - w * Math.sin(c),
+          B * 99 - Math.cos(Math.pow(b, 7)) * 50 - c / 3 - z / 1.35 + 450,
+          z,
+          (1 - b / 1.2) * 0.9 + a * 0.1,
+          Math.pow(1 - b, 20) / 4 + 0.05,
+          true
+        ];
+      }
+    }
+
+    function calcularCor(c1, c2, ehPetala) {
+      let r = ~(c1 * h);
+      let g = ~(c2 * h);
+      let b = ~(c1 * c1 * -80);
+
+      if (ehPetala) {
+        if (corAtual === 'azul') {
+          [r, b] = [b, r];
+        } else if (corAtual === 'roxa') {
+          b = Math.min(255, r * 0.9);
+        } else if (corAtual === 'amarela') {
+          g = Math.min(255, r * 0.85);
+        }
+      }
+      return [r, g, b];
+    }
+
+    // Desenha um quadro completo usando ImageData (muito mais rápido que fillRect)
+    function renderizarQuadro(rotacaoY) {
+      const imgData = ctx.createImageData(f, f);
+      const pixels = imgData.data;
+      const zBuffer = new Float32Array(f * f).fill(Infinity);
+
+      const cosA = Math.cos(rotacaoY);
+      const sinA = Math.sin(rotacaoY);
+
+      for (let i = 0; i < pontosBase.length; i++) {
+        const pt = pontosBase[i];
+
+        // Rotação 3D no eixo Y
+        const rx = pt.x * cosA - pt.z * sinA;
+        const rz = pt.x * sinA + pt.z * cosA + 750;
+
+        const x = (rx * f / rz - h) | 0;
+        const y = (pt.y * f / rz - h) | 0;
+
+        if (x >= 0 && x < f && y >= 0 && y < f) {
+          const q = y * f + x;
+          if (rz < zBuffer[q]) {
+            zBuffer[q] = rz;
+            const [r, g, b] = calcularCor(pt.c1, pt.c2, pt.petala);
+            const idx = q * 4;
+            pixels[idx] = r;
+            pixels[idx + 1] = g;
+            pixels[idx + 2] = b;
+            pixels[idx + 3] = 255;
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function loopGiro() {
+      if (!girando) return;
+      angulo += 0.03;
+      renderizarQuadro(angulo);
+      animacaoId = requestAnimationFrame(loopGiro);
+    }
+
+    function mudarCor(novaCor, botao) {
+      corAtual = novaCor;
+      document.querySelectorAll('.cor').forEach(b => b.classList.remove('ativo'));
+      botao.classList.add('ativo');
+      if (!girando) renderizarQuadro(angulo);
+    }
+
+    function alternarGiro() {
+      girando = !girando;
+      btnGirar.textContent = girando ? 'Girar 360°: ON' : 'Girar 360°: OFF';
+      btnGirar.classList.toggle('ativo', girando);
+
+      if (girando) {
+        statusText.textContent = 'Girando em 3D...';
+        loopGiro();
+      } else {
+        cancelAnimationFrame(animacaoId);
+        statusText.textContent = 'Pausado (CPU liberada)';
+      }
+    }
+
+    function baixarPNG() {
+      const link = document.createElement('a');
+      link.download = `rosa-3d-${corAtual}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Inicialização
+    gerarNuvemDePontos();
+    renderizarQuadro(0);
+    statusText.textContent = 'Pronto! (CPU em repouso)';
+  </script>
+      <a href="https://rmmdes4ever.github.io/Releitura/index.html">← Voltar para Home</a>
+</body>
+</html>
