@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mente vazia, Oficina da net</title>
+  <style>
+    body
+     {
+      background-color: #111;
+      color: #eee;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 480px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    p {
+      color: #888;
+      margin-bottom: 32px;
+      font-size: 1rem;
+    }
+    .lista-projetos {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    a.card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1c1c1c;
+      border: 1px solid #333;
+      color: #eee;
+      text-decoration: none;
+      padding: 18px 22px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    a.card:hover {
+      background-color: #262626;
+      border-color: #e61938;
+      transform: translateY(-2px);
+    }
+    a.card.facebook:hover {
+      border-color: #1877f2;
+    }
+    .seta {
+      color: #e61938;
+      font-weight: bold;
+    }
+    .facebook .seta {
+      color: #1877f2;
+    }
+        .topo {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+    .topo a {
+      background: #222;
+      color: #eee;
+      border: 1px solid #444;
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 14px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .topo a:hover {
+      background: #333;
+      border-color: #fff;
+    }
+
+  </style>
+</head>
+<body>
+      <div class="topo">
+    <a href="index.html">← Voltar para Home</a>
+    <a href="https://web.facebook.com/RejaneMMdeS/" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+  </div>
+
+  <div class="container">
+    <h1>Mente vazia, Oficina da net</h1>
+    <p>Experimentos e códigos em JavaScript</p>
+    <h2></h2>
+
+    <div class="lista-projetos">
+      <a href="rosa2.html" class="card">
+        <span>🌹 Rosa 3D Interativa</span>
+        <span class="seta">→</span>
+      </a>
+
+      <a href="https://web.facebook.com/airamenajer/" target="_blank" rel="noopener noreferrer" class="card facebook">
+        <span>📘 Minha Página no Facebook</span>
+        <span class="seta">↗</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
